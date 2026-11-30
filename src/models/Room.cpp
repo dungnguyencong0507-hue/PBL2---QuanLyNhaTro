@@ -2,6 +2,8 @@
 using namespace std;
 
 ull Room::electricUnitPrice100 = 3500;
+ull Room::electricUnitPrice200 = 4000;
+ull Room::electricUnitPrice300 = 4500;
 ull Room::waterUnitPrice = 8000;
 ull Room::internetCost = 50000;
 ull Room::trashCost = 15000;
@@ -346,7 +348,7 @@ void Room::CreateBill(const Month& month)
         else {
             bill.electricCost += 100 * Room::electricUnitPrice200;
             sodien -= 100;
-            if(sodien > 100) bill.electricCost += sodien * Room::electricUnitPrice300;
+            bill.electricCost += sodien * Room::electricUnitPrice300;
         }
     }
 

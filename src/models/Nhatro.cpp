@@ -165,7 +165,7 @@ void Nhatro::LoadGeneralData(const string& generalFile)
         Room::internetCost = stoull(internet);
         Room::trashCost = stoull(trash);
         Room::serviceCost = stoull(service);
-        Room::electricUnitPrice = stoull(uElec);
+        Room::SetElectricUnitPrice(stoull(uElec));
         Room::waterUnitPrice = stoull(uWater);
         BasicRoom::stdRentPrice = stoull(basic);
         VipRoom::stdRentPrice = stoull(vip);
@@ -189,7 +189,7 @@ void Nhatro::SaveGeneralData(const string& generalFile) const
     oup << Room::internetCost       << "|"
         << Room::trashCost          << "|"
         << Room::serviceCost        << "|"
-        << Room::electricUnitPrice  << "|"
+        << Room::electricUnitPrice100  << "|"
         << Room::waterUnitPrice     << "|"
         << BasicRoom::stdRentPrice  << "|"
         << VipRoom::stdRentPrice    << "|"
