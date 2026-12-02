@@ -165,7 +165,7 @@ void Nhatro::LoadGeneralData(const string& generalFile)
         Room::internetCost = stoull(internet);
         Room::trashCost = stoull(trash);
         Room::serviceCost = stoull(service);
-        Room::electricUnitPrice = stoull(uElec);
+        Room::electricUnitPrice100 = stoull(uElec);
         Room::waterUnitPrice = stoull(uWater);
         BasicRoom::stdRentPrice = stoull(basic);
         VipRoom::stdRentPrice = stoull(vip);
@@ -189,7 +189,7 @@ void Nhatro::SaveGeneralData(const string& generalFile) const
     oup << Room::internetCost       << "|"
         << Room::trashCost          << "|"
         << Room::serviceCost        << "|"
-        << Room::electricUnitPrice  << "|"
+        << Room::electricUnitPrice100  << "|"
         << Room::waterUnitPrice     << "|"
         << BasicRoom::stdRentPrice  << "|"
         << VipRoom::stdRentPrice    << "|"
@@ -283,7 +283,7 @@ void Nhatro::LoadRoomData(const std::string& roomFile, const std::string& billFi
         getline(iss, newWaterIndex, '|');
         getline(iss, totalCost,     '|');
         getline(iss, isPaid,        '|');
-
+        
         while (index < this->rooms.size() && roomId != this->rooms[index]->GetId()) index++;
         if (index >= this->rooms.size()) break;
 
@@ -293,6 +293,7 @@ void Nhatro::LoadRoomData(const std::string& roomFile, const std::string& billFi
             stoull(oldElecIndex), stoull(newElecIndex), stoull(electricCost),
             stoull(oldWaterIndex), stoull(newWaterIndex), stoull(waterCost),
             stoull(totalCost), (isPaid == "1"));
+        
         this->rooms[index]->AddBill(bill);
     }
     catch (const exception& e) {

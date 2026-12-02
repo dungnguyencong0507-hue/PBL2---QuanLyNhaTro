@@ -1,10 +1,12 @@
 #include <Nhatro.h>
 using namespace std;
 
-ull Room::electricUnitPrice100 = 3500;
-ull Room::waterUnitPrice = 8000;
+ull Room::electricUnitPrice100 = 2000;
+ull Room::electricUnitPrice200 = 2500;
+ull Room::electricUnitPrice300 = 3000;
+ull Room::waterUnitPrice = 5000;
 ull Room::internetCost = 50000;
-ull Room::trashCost = 15000;
+ull Room::trashCost = 7000;
 ull Room::serviceCost = 50000;
 
 Room::Room(const string& id,const string& name,int capacity,int floor) 

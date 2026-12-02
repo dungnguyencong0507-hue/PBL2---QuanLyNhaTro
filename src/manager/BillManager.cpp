@@ -689,7 +689,7 @@ void UpdateBill(MonthlyBill* bill)
     billBox.GoToCenter(padding, padding);
     billBox.Draw();
 
-    ull uElec, uWtr;
+    ull uWtr;
     Month month;
     string error;
     while (true) {
