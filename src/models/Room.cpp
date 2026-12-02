@@ -348,7 +348,7 @@ void Room::CreateBill(const Month& month)
         else {
             bill.electricCost += 100 * Room::electricUnitPrice200;
             sodien -= 100;
-            if(sodien > 100) bill.electricCost += sodien * Room::electricUnitPrice300;
+            bill.electricCost += sodien * Room::electricUnitPrice300;
         }
     }
 

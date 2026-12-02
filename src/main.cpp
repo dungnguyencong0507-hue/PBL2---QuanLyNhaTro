@@ -41,7 +41,7 @@ void ShowInformation(int x, int y)
 {
     Console::SetColor(Console::YELLOW);
     Console::Goto(x, y-6);
-    cout << "PL2 - Do an co so lap trinh";
+    cout << "PBL2 - Do an co so lap trinh";
     Console::Goto(x, y-5);
     cout << "De tai: Chuong trinh quan ly nha tro";
     Console::Goto(x, y-3);
