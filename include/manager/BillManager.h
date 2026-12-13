@@ -29,7 +29,6 @@ void ManageBillsInMonth(Nhatro&, NavigationBox&, Console::Key&, bool);
 void ManageBillsInYear(Nhatro&, NavigationBox&, Console::Key&, bool);
 void ManageBills(Nhatro&);
 void CreateBills(Nhatro&, Month);
-void AddBill(Room*, Month = Nhatro::today);
 void UpdateBill(MonthlyBill*);
 void UpdateBill(Room*);
 void UpdateIndex(Room*);
