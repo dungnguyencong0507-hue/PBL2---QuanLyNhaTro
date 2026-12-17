@@ -39,7 +39,7 @@ inline ull SToULL(const string& value)
 inline void CheckRoomName(string& value)
 {
     if (value.empty()) throw invalid_argument("Ten khong duoc de trong");
-    if (value.length() > ROOM_NAME_W) throw invalid_argument("Ten khong duoc qua 20 ky tu: " + value);
+    if (value.length() > ROOM_NAME_W) throw invalid_argument("Ten khong duoc qua " + to_string(20) + " ky tu: " + value);
 
     for (unsigned char c : value) {
         if (isalnum(c) || c == ' ' || c == '.' || c == '-' || c == '_') continue;
@@ -138,7 +138,7 @@ inline Date SToDate(const string str)
         throw invalid_argument("Dinh dang nam chi duoc chua so: " + year);
     int d = stoi(day), m = stoi(month), y = stoi(year);
     if (m < 1 || m > 12) throw invalid_argument("So thang khong hop le: " + month);
-    if (d < 1 || d > DaysInMonth(m, y)) throw invalid_argument("So thang khong hop le: " + month);
+    if (d < 1 || d > DaysInMonth(m, y)) throw invalid_argument("So ngay khong hop le: " + day);
     return Date(d, m, y);
 }
 

@@ -209,11 +209,14 @@ struct Furnishing
 struct Damage
 {
     Date date;
-    const Furnishing* furnishing;
+    const Room* room;       
+    std::string furnId;       
     std::string description;
     ull compen;
 
-    Damage() : date(1, 1, 2000), furnishing(nullptr), description(""), compen(0) {}
-    Damage(Date date, const Furnishing* furn = nullptr, string descrip = "", ull cost = 0)
-     : date(date), furnishing(furn), description(descrip), compen(cost) {}
+    Damage() : date(1, 1, 2000), room(nullptr), furnId(""), description(""), compen(0) {}
+    Damage(Date date, const string& furnId = "", string descrip = "", ull cost = 0)
+     : date(date), room(nullptr), furnId(furnId), description(descrip), compen(cost) {}
+
+    const Furnishing* GetFurnishing() const;
 };

@@ -165,7 +165,7 @@ void Nhatro::LoadGeneralData(const string& generalFile)
         Room::internetCost = stoull(internet);
         Room::trashCost = stoull(trash);
         Room::serviceCost = stoull(service);
-        Room::electricUnitPrice100 = stoull(uElec);
+        Room::SetElectricUnitPrice(stoull(uElec)); 
         Room::waterUnitPrice = stoull(uWater);
         BasicRoom::stdRentPrice = stoull(basic);
         VipRoom::stdRentPrice = stoull(vip);
@@ -365,9 +365,8 @@ void Nhatro::LoadRoomData(const std::string& roomFile, const std::string& billFi
         if (index >= this->rooms.size()) break;
 
     try {
-        const Furnishing* brokenOne = this->rooms[index]->GetFurnishing(furnId);
-        if (brokenOne == nullptr) continue;
-        this->rooms[index]->AddDamage(Damage(date, brokenOne, descrip, stoull(cost)));
+        if (this->rooms[index]->GetFurnishing(furnId) == nullptr) continue;
+        this->rooms[index]->AddDamage(Damage(Date(date), furnId, descrip, stoull(cost)));
     }
     catch (const exception& e) {
         cout << e.what() << endl;
@@ -452,7 +451,7 @@ void Nhatro::SaveRoomData(const std::string& roomFile, const std::string& billFi
         for (const auto& damage : room->GetDamages()){
             damageOup << room->GetId()          << "|"
                       << damage.date            << "|"
-                      << damage.furnishing->id  << "|"
+                      << damage.furnId         << "|"
                       << damage.description     << "|"
                       << damage.compen          << "|"
                       << endl;

@@ -1,19 +1,24 @@
 #include <Tenant.h>
+#include <cctype>
+#include <stdexcept>
 using namespace std;
 
 string Tenant::currID = "KH0000";
 string operator++(string& id)
 {
-    for (int i = static_cast<int>(id.size()) - 1; i >= 0; i--) {
-        if (isdigit(id[i])) {
-            if (id[i] == '9') {
-                id[i] = '0';
-            } else {
-                ++id[i];
-                break;
-            }
+    string next = id;
+    bool carry = true;
+    for (int i = static_cast<int>(next.size()) - 1; i >= 0 && carry; i--) {
+        if (!isdigit(static_cast<unsigned char>(next[i]))) continue;
+        if (next[i] == '9') {
+            next[i] = '0';
+        } else {
+            ++next[i];
+            carry = false;
         }
     }
+    if (carry) throw runtime_error("Da het ma, khong the tao ma moi sau: " + id);
+    id = next;
     return id;
 }
 
@@ -123,21 +128,3 @@ void Tenant::SetTemporaryResidence(bool tmpRsd)
 {
     this->isTemporaryResidence = tmpRsd;
 }
-
-void Tenant::GetDiscount()
-{}
-
-// ostream& operator<<(ostream& o, const Tenant& tenant)
-// {
-//     o << std::left << BORDER_V
-//         << setw(TENANT_ID_W)        << tenant.id.substr(0, TENANT_ID_W)         << BORDER_V
-//         << setw(TENANT_NAME_W)      << tenant.name.substr(0, TENANT_NAME_W)     << BORDER_V
-//         << setw(TENANT_CCCD_W)      << tenant.cccdID.substr(0, TENANT_CCCD_W)   << BORDER_V
-//         << setw(TENANT_PHONE_W)     << tenant.phone.substr(0, TENANT_PHONE_W)   << BORDER_V
-//         << setw(TENANT_GENDER_W)    << (tenant.gender == Male ? "Nam" : "Nu")   << BORDER_V
-//         << setw(TENANT_ROOM_W)      << (tenant.IsRenting()
-//             ? tenant.room->GetName().substr(0, TENANT_ROOM_W) : "Khong")        << BORDER_V
-//         << setw(TENANT_TMP_RSD_W) << (tenant.isTemporaryResidence ? "Roi" : "Chua") << BORDER_V
-//         << setw(TENANT_NOTE_W) << (tenant.IsLeader() ? "TRUONG PHONG" : "") << BORDER_V;
-//     return o;
-// }

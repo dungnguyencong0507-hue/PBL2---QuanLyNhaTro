@@ -151,7 +151,7 @@ bool GetRoomForm(int x, int y, Nhatro& nhatro, unique_ptr<Room>& newRoom, Room* 
 
             CheckRoomName(roomName);
 
-            if (room == nullptr && nhatro.FindRoom(roomId) != -1)
+            if (((room == nullptr) || (roomId != room->GetId())) && nhatro.FindRoom(roomId) != -1)
                 throw invalid_argument("Ma phong da ton tai!");
             
             capacity = SToI(capacityStr);
@@ -450,7 +450,7 @@ void AddDamageToRoom(Room* room, Furnishing* furn)
             damDate = SToDate(damDateStr);
             damCost = SToULL(damCostStr);
 
-            Damage newDam(damDate, furn, damDescr, damCost);
+            Damage newDam(damDate, furn->id, damDescr, damCost);
             room->AddDamage(newDam);
             return;
         }
@@ -467,11 +467,12 @@ void AddDamageToRoom(Room* room, Furnishing* furn)
 void UpdateDamage(Damage* dam)
 {
     if (dam == nullptr) throw runtime_error("Khong ton tai du lieu bao hong");
-    if (dam->furnishing == nullptr) throw runtime_error("Do dung bi hu hong khong ton tai");
+    const Furnishing* damFurn = dam->GetFurnishing();
+    if (damFurn == nullptr) throw runtime_error("Do dung bi hu hong khong ton tai");
     
     system("cls");
     int padding = 3;
-    FormBox updateDamageBox(padding, padding, 100, 0.8, "CHINH SUA BAO HONG: " + dam->furnishing->name);
+    FormBox updateDamageBox(padding, padding, 100, 0.8, "CHINH SUA BAO HONG: " + damFurn->name);
     updateDamageBox.AddField("Ngay bao", to_string(dam->date));
     updateDamageBox.AddField("Mo ta", dam->description);
     updateDamageBox.AddField("Boi thuong", to_string(dam->compen), "", " VND");
@@ -968,9 +969,10 @@ void DamageTableShow(Damage* const& damn)
         cout << "Khong ton tai du lieu";
         return;
     }
+    const Furnishing* damFurn = damn->GetFurnishing();
     cout << left << BORDER_V
         << setw(DAM_DATE_W) << damn->date << BORDER_V
-        << setw(DAM_FURN_W) << (damn->furnishing ? presub(DAM_FURN_W, damn->furnishing->name) 
+        << setw(DAM_FURN_W) << (damFurn ? presub(DAM_FURN_W, damFurn->name) 
             : "Khong ro") << BORDER_V
         << setw(DAM_DESCRIPTION_W) << presub(DAM_DESCRIPTION_W, damn->description) << BORDER_V
         << setw(DAM_COMPEN_W) << damn->compen << BORDER_V
