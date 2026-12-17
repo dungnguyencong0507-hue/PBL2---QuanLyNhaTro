@@ -42,8 +42,4 @@ public:
     void SetGender(const Gender&);
     void SetRoom(Room*);
     void SetTemporaryResidence(bool);
-    
-    virtual void GetDiscount();
-
-    // friend std::ostream& operator<<(std::ostream&, const Tenant&);
 };

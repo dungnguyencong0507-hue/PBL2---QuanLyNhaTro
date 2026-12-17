@@ -290,7 +290,7 @@ void Room::RemoveFurnishing(Furnishing* f)
     if (!belongsToRoom) throw runtime_error("Do dung khong thuoc phong nay!");
 
     for (const auto& damage : this->damages) {
-        if (damage.furnishing == f)
+        if (damage.furnId == f->id)
             throw runtime_error("Do dung co bao hong, khong the xoa!");
     }
     this->furnishings.erase(f);
@@ -298,15 +298,19 @@ void Room::RemoveFurnishing(Furnishing* f)
 
 void Room::AddDamage(const Damage& dam)
 {
-    if (dam.furnishing == nullptr)
+    if (dam.furnId.empty())
         throw runtime_error("Bao hong phai gan voi do dung!");
-    for (const auto& furnishing : this->furnishings) {
-        if (&furnishing == dam.furnishing) {
-            this->damages.push_back(dam);
-            return;
-        }
-    }
-    throw runtime_error("Do dung khong thuoc phong nay!");
+    if (this->GetFurnishing(dam.furnId) == nullptr)
+        throw runtime_error("Do dung khong thuoc phong nay!");
+
+    Damage newDam = dam;
+    newDam.room = this;
+    this->damages.push_back(newDam);
+}
+const Furnishing* Damage::GetFurnishing() const
+{
+    if (this->room == nullptr) return nullptr;
+    return this->room->GetFurnishing(this->furnId);
 }
 void Room::RemoveDamage(Damage* dam)
 {

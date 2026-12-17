@@ -684,7 +684,9 @@ void UpdateBill(MonthlyBill* bill)
     billBox.AddConstField("Tien dien", to_string(bill->electricCost) + " VND");
     billBox.AddConstField("Chi so nuoc", to_string(bill->oldWaterIndex) + " -> " + to_string(bill->newWaterIndex) 
         + "(" + to_string(bill->newWaterIndex - bill->oldWaterIndex) + " m3)"); 
-    billBox.AddField("Tien nuoc", to_string(bill->waterCost/(bill->newWaterIndex - bill->oldWaterIndex)), 
+    ull waterUsage = bill->newWaterIndex - bill->oldWaterIndex;
+    ull waterUnit = waterUsage > 0 ? bill->waterCost / waterUsage : Room::waterUnitPrice;  
+    billBox.AddField("Tien nuoc", to_string(waterUnit), 
         to_string(bill->waterCost) + " VND (Don gia: ", " VND/m3)");
     billBox.GoToCenter(padding, padding);
     billBox.Draw();

@@ -1,6 +1,9 @@
+#include <atomic>
 #include <iostream>
+#include <mutex>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <header.h>
 #include <Nhatro.h>
 #include <BillManager.h>
@@ -10,29 +13,75 @@
 using namespace std;
 
 Nhatro* database = nullptr;
+mutex saveMutex;
+atomic<bool> cleanExit(false);
 
 void SaveData()
 {
+    lock_guard<mutex> lock(saveMutex);
+    if (database == nullptr) return;
     database->SaveGeneralData("General.txt");
     database->SaveRoomData("Room.txt", "Bill.txt", "Furnishing.txt", "Damage.txt");
     database->SaveTenantData("Tenant.txt");
 }
 
+bool ConfirmSaveAndExit()
+{
+    int choice = MessageBoxA(
+        NULL,
+        "Ban co muon luu lai du lieu truoc khi thoat khong?",
+        "Xac nhan luu",
+        MB_YESNOCANCEL | MB_ICONQUESTION | MB_TOPMOST
+    );
+
+    if (choice == IDCANCEL) return false;
+    if (choice == IDYES) {
+        SaveData();
+    }
+    cleanExit = true;
+    return true;
+}
+
 BOOL WINAPI ConsoleHandler(DWORD signal) {
     if (signal == CTRL_CLOSE_EVENT) {
-        
-        int choice = MessageBoxA(
-            NULL, 
-            "Ban co muon luu lai du lieu truoc khi thoat khong?", 
-            "Xac nhan luu", 
-            MB_YESNO | MB_ICONQUESTION
-        );
+        if (!cleanExit && database != nullptr) {
+            atomic<bool> userAnswered(false);
+            atomic<bool> savedByTimeout(false);
 
-        if (choice == IDYES && database != nullptr) {
-            SaveData();
+            thread autoSaveGuard([&userAnswered, &savedByTimeout]() {
+                for (int i = 0; i < 35; ++i) {
+                    if (userAnswered.load()) return;
+                    Sleep(100);
+                }
+                if (!userAnswered.load()) {
+                    try {
+                        SaveData();
+                        savedByTimeout.store(true);
+                    }
+                    catch (...) {
+                    }
+                }
+            });
+
+            int choice = MessageBoxA(
+                NULL,
+                "Ban co muon luu lai du lieu truoc khi thoat khong?\n(Se tu dong luu neu khong chon kip)",
+                "Xac nhan luu",
+                MB_YESNO | MB_ICONQUESTION | MB_TOPMOST
+            );
+
+            userAnswered.store(true);
+            if (autoSaveGuard.joinable()) autoSaveGuard.join();
+
+            if (choice == IDYES && !savedByTimeout.load()) {
+                try {
+                    SaveData();
+                }
+                catch (...) {
+                }
+            }
         }
-
-        return TRUE; 
+        return TRUE;
     }
     return FALSE;
 }
@@ -74,13 +123,14 @@ int main()
         menu.AddOption("Quan ly phong");
         menu.AddOption("Quan ly khach thue");
         menu.AddOption("Quan ly hoa don va dien nuoc");
+        menu.AddOption("Thoat");
         string dateStr = to_string(Nhatro::today);
         SingleLineBox dateBox(menu.GetX(), menu.GetY() - 3, 40, "Ngay hien tai", dateStr);
 
-        bool func = 1;
+        bool running = true;
         int choice;
         Console::Key key;
-        while (true){
+        while (running){
         try {
             system("cls");
             menu.GoToCenter(0, 13);
@@ -89,32 +139,22 @@ int main()
             dateBox.Draw();
             menu.Draw();
 
-            if (func == 0) {
-                dateBox(key);
-                if (key == Console::ESC) break;
-                if (key == Console::DOWN) func = 1;
-                if (key == Console::ENTER) {
-                    Nhatro::today = SToDate(dateStr);
-                    func = 1;
-                    dateBox.Quit();
-                }
-            }
-            if (func == 1) {
-                choice = menu(key);
-                if (key == Console::ESC) func = 0;
-                switch (choice){
-                    case 0:
-                        ManageRooms(nhatro);
-                        break;
-                    case 1:
-                        ManageTenants(nhatro);
-                        break;
-                    case 2:
-                        ManageBills(nhatro);
-                        break;
-                    default:
-                        break;
-                }
+            choice = menu(key);
+            switch (choice){
+                case 0:
+                    ManageRooms(nhatro);
+                    break;
+                case 1:
+                    ManageTenants(nhatro);
+                    break;
+                case 2:
+                    ManageBills(nhatro);
+                    break;
+                case 3:
+                    if (ConfirmSaveAndExit()) running = false;
+                    break;
+                default:
+                    break;
             }
         }
         catch (const exception& error){
@@ -128,7 +168,6 @@ int main()
             cerr << "\nLoi: " << error;
         }
         }
-        ConsoleHandler(CTRL_CLOSE_EVENT);
     }
     catch (const exception& error){
         cerr << "\nLoi: " << error.what();
